@@ -1,0 +1,70 @@
+name: verify-apk
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag that holds the APK
+        required: true
+        default: v1.0.0-build3
+
+permissions:
+  contents: read
+
+jobs:
+  android11:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the release APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p apk
+          gh release download "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir apk
+          ls -l apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and open on an Android 11 phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -x
+            adb shell getprop ro.build.version.release
+            adb shell getprop ro.build.version.sdk
+            adb shell pm list packages | grep -i -E 'chrome|browser' || true
+            adb install -r apk/*.apk
+            adb shell pm list packages | grep skillup
+            adb shell dumpsys package app.skillup.marketplace | grep -E 'versionName|versionCode' | head -4
+            adb logcat -c
+            adb shell am start -W -n app.skillup.marketplace/com.google.androidbrowserhelper.trusted.LauncherActivity
+            sleep 50
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4
+            adb exec-out screencap -p > screen-1-entry.png
+            adb shell input swipe 540 1500 540 700 400
+            sleep 4
+            adb exec-out screencap -p > screen-2-scrolled.png
+            adb shell am start -a android.intent.action.VIEW -d https://skillup-tawny.vercel.app/annonces 2>/dev/null || true
+            sleep 6
+            adb exec-out screencap -p > screen-3-route.png
+            adb logcat -d > logcat.txt
+            grep -iE 'trusted|assetlink|digitalassetlinks|customtabs' logcat.txt | tail -40 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android11-verify
+          path: |
+            screen-*.png
+            logcat.txt

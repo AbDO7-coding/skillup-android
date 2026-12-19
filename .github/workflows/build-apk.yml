@@ -3,6 +3,8 @@ name: build-apk
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/workflows/verify-apk.yml'
   workflow_dispatch:
 
 permissions:

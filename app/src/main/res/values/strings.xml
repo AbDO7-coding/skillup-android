@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SkillUp</string>
+    <string name="asset_statements" translatable="false">[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"app.skillup.marketplace","sha256_cert_fingerprints":["44:9F:8A:7F:25:AF:E5:3E:5B:55:ED:90:EE:E8:98:9D:D9:21:3F:2D:86:06:A2:24:F1:74:4C:CA:E1:73:B5:55"]}}]</string>
+</resources>

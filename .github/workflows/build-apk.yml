@@ -41,9 +41,11 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          CODE=$((100 + GITHUB_RUN_NUMBER))
+          if [ "$CODE" -le 103 ]; then echo "versionCode $CODE would not install over build 103"; exit 1; fi
           gradle --no-daemon assembleRelease bundleRelease \
-            -PversionCode=$((100 + GITHUB_RUN_NUMBER)) \
-            -PversionName=1.0.0
+            -PversionCode=$CODE \
+            -PversionName=1.0.1
 
       - name: Check the signed APK
         run: |
@@ -53,8 +55,8 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging "$APK" | grep -E "package:|sdkVersion|targetSdkVersion|application-label"
           "$BT/apksigner" verify --print-certs "$APK"
-          cp "$APK" "skillup-1.0.0-build${GITHUB_RUN_NUMBER}.apk"
-          cp "$AAB" "skillup-1.0.0-build${GITHUB_RUN_NUMBER}.aab"
+          cp "$APK" "skillup-1.0.1-build${GITHUB_RUN_NUMBER}.apk"
+          cp "$AAB" "skillup-1.0.1-build${GITHUB_RUN_NUMBER}.aab"
           ls -l skillup-*.apk skillup-*.aab
 
       - uses: actions/upload-artifact@v4
@@ -69,10 +71,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="v1.0.0-build${GITHUB_RUN_NUMBER}"
+          TAG="v1.0.1-build${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "SkillUp 1.0.0 (build ${GITHUB_RUN_NUMBER})" \
-            --notes "SkillUp Android 1.0.0, build ${GITHUB_RUN_NUMBER}. Signed with the SkillUp upload key. Loads https://skillup-tawny.vercel.app/ full screen." \
-            "skillup-1.0.0-build${GITHUB_RUN_NUMBER}.apk" \
-            "skillup-1.0.0-build${GITHUB_RUN_NUMBER}.aab"
+            --title "SkillUp 1.0.1 (build ${GITHUB_RUN_NUMBER})" \
+            --notes "SkillUp Android 1.0.1, build ${GITHUB_RUN_NUMBER}. Signed with the SkillUp upload key. Loads https://skillup-8h7.pages.dev/ full screen." \
+            "skillup-1.0.1-build${GITHUB_RUN_NUMBER}.apk" \
+            "skillup-1.0.1-build${GITHUB_RUN_NUMBER}.aab"

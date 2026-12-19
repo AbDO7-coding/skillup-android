@@ -28,12 +28,12 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="skillup-tawny.vercel.app" />
+                <data android:scheme="https" android:host="skillup-8h7.pages.dev" />
             </intent-filter>
 
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://skillup-tawny.vercel.app/" />
+                android:value="https://skillup-8h7.pages.dev/" />
             <meta-data
                 android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE"
                 android:resource="@mipmap/ic_launcher" />
